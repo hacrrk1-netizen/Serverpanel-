@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>VIP_PAYMENT_GATEWAY</title>
+    <style>
+        * { -webkit-tap-highlight-color: transparent; box-sizing: border-box; transition: 0.3s; }
+        
+        body {
+            background: linear-gradient(135deg, #000000, #1a1a1a); 
+            color: #fff;
+            font-family: 'Segoe UI', Roboto, sans-serif; 
+            display: flex; flex-direction: column; align-items: center; 
+            min-height: 100vh; margin: 0; padding: 20px; padding-top: 80px;
+            overflow-x: hidden;
+        }
+        body.light { background: linear-gradient(135deg, #f5f7fa, #c3cfe2); color: #000; }
+
+        /* Custom Notification */
+        #custom-alert {
+            position: fixed; top: -100px; left: 50%; transform: translateX(-50%);
+            width: 90%; max-width: 400px; background: #111; border: 2px solid #00dbde;
+            color: #fff; padding: 15px; border-radius: 12px; text-align: center;
+            z-index: 9999; box-shadow: 0 0 20px rgba(0, 219, 222, 0.4);
+            font-weight: bold; transition: 0.5s ease-in-out;
+        }
+        #custom-alert.show { top: 20px; }
+
+        /* Navigation */
+        .top-nav {
+            position: absolute; top: 20px; width: 100%;
+            padding: 0 20px; display: flex; justify-content: space-between;
+        }
+        .nav-btn {
+            padding: 10px 20px; cursor: pointer; border-radius: 50px;
+            background: rgba(255, 255, 255, 0.1); font-size: 12px; font-weight: bold;
+            text-decoration: none; border: 1px solid rgba(255,255,255,0.2); color: #fff;
+            backdrop-filter: blur(5px);
+        }
+        .back-btn { border-color: #ff4757; color: #ff4757; }
+
+        /* QR Container */
+        .qr-container {
+            border: 4px solid #000; 
+            padding: 10px; background: #fff;
+            width: 260px; height: 260px;
+            display: flex; align-items: center; justify-content: center;
+            border-radius: 20px; margin-bottom: 25px;
+            box-shadow: 0 0 30px rgba(0, 255, 242, 0.3);
+        }
+        .qr-container img { width: 100%; height: 100%; border-radius: 10px; }
+
+        .upi-box { 
+            background: linear-gradient(90deg, #00dbde, #fc00ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-size: 18px; margin-bottom: 25px; font-weight: 900;
+            cursor: pointer; letter-spacing: 1px;
+        }
+
+        .payment-form { 
+            width: 100%; max-width: 340px; 
+            background: rgba(255,255,255,0.05); 
+            padding: 20px; border-radius: 20px;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        
+        .input-group { margin-bottom: 20px; }
+        label { font-size: 11px; display: block; margin-bottom: 8px; color: #00dbde; font-weight: bold; text-transform: uppercase; }
+        
+        input[type="text"] {
+            width: 100%; background: rgba(0,0,0,0.3); border: 1px solid #333;
+            color: #fff; padding: 14px; border-radius: 10px; outline: none; font-size: 16px;
+        }
+
+        .upload-btn {
+            display: block; width: 100%; background: #333; color: #fff;
+            padding: 12px; font-size: 12px; cursor: pointer; border-radius: 10px;
+            text-align: center; border: 1px dashed #555;
+        }
+
+        .submit-btn {
+            width: 100%; background: linear-gradient(90deg, #00dbde, #fc00ff);
+            color: #fff; border: none; padding: 16px; font-weight: bold; 
+            border-radius: 12px; cursor: pointer; font-size: 16px;
+            text-transform: uppercase; box-shadow: 0 4px 15px rgba(252, 0, 255, 0.4);
+        }
+
+        /* 10 Second Loader */
+        #loader-container {
+            display: none; flex-direction: column; align-items: center; margin-top: 10px;
+        }
+        .spinner {
+            border: 4px solid rgba(255, 255, 255, 0.1);
+            border-top: 4px solid #00dbde;
+            border-radius: 50%; width: 40px; height: 40px;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        
+        .loading-text { font-size: 12px; margin-top: 10px; color: #00dbde; letter-spacing: 1px; }
+
+        #file-chosen { font-size: 11px; display: block; margin-top: 8px; color: #aaa; text-align: center; }
+    </style>
+</head>
+<body>
+
+    <div id="custom-alert">Notification Message</div>
+
+    <div class="top-nav">
+        <a href="javascript:history.back()" class="nav-btn back-btn">❮ BACK</a>
+        <button class="nav-btn" onclick="document.body.classList.toggle('light')">THEME</button>
+    </div>
+
+    <div class="qr-container">
+        <img src="qr.png" alt="Payment QR Code">
+    </div>
+
+    <div class="upi-box" onclick="copyUPI()">
+        UPI: fbnanbspt@ptyes 📋
+    </div>
+
+    <div class="payment-form">
+        <div id="form-content">
+            <div class="input-group">
+                <label>Transaction UTR (12 Digits)</label>
+                <input type="text" id="utr" placeholder="Enter UTR Number">
+            </div>
+
+            <div class="input-group">
+                <label>Proof of Payment</label>
+                <label class="upload-btn">
+                    📸 UPLOAD SCREENSHOT
+                    <input type="file" id="file-input" hidden onchange="showFileName()">
+                </label>
+                <span id="file-chosen">No image selected</span>
+            </div>
+
+            <button class="submit-btn" id="verifyBtn" onclick="verifyPayment()">VERIFY & ACTIVATE</button>
+        </div>
+
+        <div id="loader-container">
+            <div class="spinner"></div>
+            <div class="loading-text">VERIFYING WITH SERVER...</div>
+        </div>
+    </div>
+
+    <script>
+        function showAlert(msg, color = "#00dbde") {
+            const alertBox = document.getElementById('custom-alert');
+            alertBox.innerText = msg;
+            alertBox.style.borderColor = color;
+            alertBox.style.boxShadow = `0 0 20px ${color}66`;
+            alertBox.classList.add('show');
+            setTimeout(() => { alertBox.classList.remove('show'); }, 4000);
+        }
+
+        function copyUPI() {
+            const upi = "fbnanbspt@ptyes"; 
+            navigator.clipboard.writeText(upi).then(() => {
+                showAlert("UPI ID Copied to Clipboard! ✅");
+            });
+        }
+
+        function showFileName() {
+            const file = document.getElementById('file-input');
+            const label = document.getElementById('file-chosen');
+            if(file.files[0]) {
+                label.innerText = "✅ " + file.files[0].name;
+                label.style.color = "#00dbde";
+            }
+        }
+
+        function verifyPayment() {
+            const utr = document.getElementById('utr').value;
+            const file = document.getElementById('file-input').files[0];
+            const formContent = document.getElementById('form-content');
+            const loader = document.getElementById('loader-container');
+
+            if(utr.length < 10) {
+                showAlert("Error: Invalid UTR Number! ❌", "#ff4757");
+                return;
+            }
+            if(!file) {
+                showAlert("Error: Upload Screenshot! ❌", "#ff4757");
+                return;
+            }
+
+            // Hide Form and Show Loader
+            formContent.style.display = "none";
+            loader.style.display = "flex";
+
+            // Wait for 10 seconds then show Red Error
+            setTimeout(() => {
+                loader.style.display = "none";
+                formContent.style.display = "block";
+                showAlert("PAYMENT ERROR: UTR NOT FOUND IN SERVER! ❌", "#ff4757");
+                
+                // Reset UTR field
+                document.getElementById('utr').value = "";
+            }, 10000); 
+        }
+    </script>
+</body>
+</html>

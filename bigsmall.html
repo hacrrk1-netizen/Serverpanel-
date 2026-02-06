@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>BIG_SMALL_HIJACK_PRO</title>
+    <style>
+        * { -webkit-tap-highlight-color: transparent; box-sizing: border-box; transition: 0.4s; }
+        
+        body {
+            background: #000; color: #0f0;
+            font-family: 'Courier New', monospace; 
+            display: flex; flex-direction: column; 
+            align-items: center; justify-content: center; 
+            height: 100vh; margin: 0; text-align: center;
+            padding: 20px;
+        }
+        body.light { background: #fff; color: #000; }
+
+        /* Top Navigation Buttons */
+        .top-nav {
+            position: absolute; top: 20px; width: 100%;
+            padding: 0 20px; display: flex; justify-content: space-between;
+        }
+
+        .nav-btn {
+            padding: 8px 15px; cursor: pointer; border-radius: 5px;
+            background: transparent; font-size: 11px; font-weight: bold;
+            text-decoration: none; display: flex; align-items: center;
+        }
+
+        /* Back Button Style */
+        .back-btn { border: 1px solid #ff4444; color: #ff4444; }
+        body.light .back-btn { border-color: #cc0000; color: #cc0000; }
+
+        /* Mode Button Style */
+        .mode-btn { border: 1px solid #0f0; color: #0f0; }
+        body.light .mode-btn { border-color: #000; color: #000; }
+
+        .header { font-size: 22px; font-weight: 900; margin-bottom: 20px; text-shadow: 0 0 10px #0f0; }
+        
+        .description {
+            font-size: 14px; line-height: 1.6; max-width: 320px;
+            margin-bottom: 30px; color: #90EE90;
+        }
+        body.light .description { color: #333; }
+
+        .vip-tag {
+            background: #0f0; color: #000; padding: 5px 15px;
+            font-weight: bold; font-size: 12px; border-radius: 20px;
+            margin-bottom: 20px; display: inline-block;
+            letter-spacing: 2px;
+        }
+
+        .price-btn {
+            background: transparent; border: 2px solid #0f0;
+            color: #0f0; padding: 15px 30px; font-size: 18px;
+            font-weight: bold; cursor: pointer; border-radius: 10px;
+            width: 250px; text-transform: uppercase;
+            box-shadow: 0 0 10px rgba(0, 255, 0, 0.2);
+        }
+        .price-btn:active { transform: scale(0.95); }
+        body.light .price-btn { border-color: #000; color: #000; box-shadow: none; }
+
+        #loader {
+            display: none; border: 4px solid #333; border-top: 4px solid #0f0;
+            border-radius: 50%; width: 40px; height: 40px;
+            animation: spin 1s linear infinite; margin-top: 20px;
+        }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+    </style>
+</head>
+<body>
+
+    <div class="top-nav">
+        <a href="index.html" class="nav-btn back-btn">❮ BACK</a>
+        <button class="nav-btn mode-btn" onclick="document.body.classList.toggle('light')">DARK/LIGHT</button>
+    </div>
+
+    <div class="vip-tag">VIP BYPASS</div>
+    
+    <div class="header">BIG/SMALL DATA HIJACK</div>
+
+    <div class="description">
+        Initialize a deep server injection to intercept the upcoming patterns. 
+        <br><br>
+        <b>BYPASS BENEFIT:</b> You will receive 10 consecutive high-accuracy hijack results (Big/Small) directly from the game database.
+    </div>
+
+    <button class="price-btn" id="buyBtn" onclick="handlePurchase()">BYPASS ₹799</button>
+
+    <div id="loader"></div>
+
+    <script>
+        function handlePurchase() {
+            const btn = document.getElementById('buyBtn');
+            const loader = document.getElementById('loader');
+            btn.style.display = 'none';
+            loader.style.display = 'block';
+            setTimeout(() => {
+                window.location.href = "qr.html";
+            }, 3000);
+        }
+    </script>
+</body>
+</html>
